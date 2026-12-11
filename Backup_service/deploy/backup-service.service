@@ -1,0 +1,27 @@
+[Unit]
+Description=NYP Video Librarian Backup Service (SQS publisher/listener)
+# Ordered after lucid2.service (the LucidLink FUSE mount) so this unit isn't
+# racing it from a cold boot. lucid2.service is Type=simple and reports
+# "started" the instant its process forks, before the mount actually
+# attaches, so src/main.py additionally polls for the mount itself before
+# trusting a walk/watch of FS_MONITOR_DIR.
+After=network-online.target lucid2.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/home/ec2-user/backup-service
+EnvironmentFile=/home/ec2-user/backup-service/app.env
+# Run as a module so the `from src.*` imports resolve from the app directory.
+# -u (unbuffered) so print() output reaches the journal immediately instead of
+# sitting in Python's block buffer when stdout is a pipe rather than a TTY.
+ExecStart=/home/ec2-user/backup-service/venv/bin/python -u -m src.main
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=backup-service
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+# Runtime-only dependencies for the backup service on EC2.
+# The app needs boto3 (SQS) and pydantic (message models) at runtime; boto3
+# pulls in botocore, jmespath, python-dateutil, s3transfer, urllib3 and six
+# transitively.
+#
+# Do NOT pin an exact patch version here: the instance installs from public
+# PyPI, whereas dev/CI may resolve internal-mirror-specific builds (e.g.
+# boto3==1.43.27) that do not exist on PyPI. A floor keeps it installable.
+boto3>=1.26
+pydantic>=2
+watchdog>=3
